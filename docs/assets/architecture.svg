@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 250" fill="none">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09131B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="250" rx="22" fill="url(#abg)" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="34" y="38" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, sans-serif" font-size="15.5" font-weight="700">Zero-Credential-Leak Local Architecture — Single Service for Translation &amp; Validated Persistence</text>
+
+  <rect x="34" y="64" width="232" height="152" rx="16" fill="#1E293B" fill-opacity="0.68" stroke="#34D399" stroke-opacity="0.45"/>
+  <text x="52" y="92" fill="#34D399" font-family="ui-monospace, monospace" font-size="11" font-weight="700">01 · BOB PLUGIN (JS)</text>
+  <text x="52" y="118" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600">src/main.js</text>
+  <text x="52" y="140" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Native word dictionary UI</text>
+  <text x="52" y="160" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Phrase/sentence streaming</text>
+  <text x="52" y="180" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Direct AIHubMix HTTPS</text>
+  <text x="52" y="200" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Never reads Bob DB</text>
+
+  <line x1="266" y1="140" x2="298" y2="140" stroke="#34D399" stroke-width="2" marker-end="url(#arw)"/>
+
+  <rect x="306" y="64" width="234" height="152" rx="16" fill="#1E293B" fill-opacity="0.68" stroke="#38BDF8" stroke-opacity="0.45"/>
+  <text x="324" y="92" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="11" font-weight="700">02 · LOCAL GO HELPER</text>
+  <text x="324" y="118" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600">127.0.0.1:19820</text>
+  <text x="324" y="140" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Loopback-only HTTP server</text>
+  <text x="324" y="160" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• macOS LaunchAgent daemon</text>
+  <text x="324" y="180" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Universal arm64/amd64 bin</text>
+  <text x="324" y="200" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• v1 / v2 / v3 API compat</text>
+
+  <line x1="540" y1="140" x2="572" y2="140" stroke="#34D399" stroke-width="2" marker-end="url(#arw)"/>
+
+  <rect x="580" y="64" width="234" height="152" rx="16" fill="#1E293B" fill-opacity="0.68" stroke="#A78BFA" stroke-opacity="0.48"/>
+  <text x="598" y="92" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="11" font-weight="700">03 · CODEX APP SERVER</text>
+  <text x="598" y="118" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600">codex_app_server.go</text>
+  <text x="598" y="140" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Pre-warmed resident proc</text>
+  <text x="598" y="160" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Ephemeral temp dir/thread</text>
+  <text x="598" y="180" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Read-only tool-free sandbox</text>
+  <text x="598" y="200" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Zero credential copying</text>
+
+  <line x1="814" y1="140" x2="846" y2="140" stroke="#34D399" stroke-width="2" marker-end="url(#arw)"/>
+
+  <rect x="854" y="64" width="232" height="152" rx="16" fill="#1E293B" fill-opacity="0.68" stroke="#FBBF24" stroke-opacity="0.48"/>
+  <text x="872" y="92" fill="#FBBF24" font-family="ui-monospace, monospace" font-size="11" font-weight="700">04 · JSONL WORDBOOK</text>
+  <text x="872" y="118" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600">bob-wordbook.jsonl</text>
+  <text x="872" y="140" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• English-only persistence</text>
+  <text x="872" y="160" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Rejects truncated outputs</text>
+  <text x="872" y="180" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Schema v3 structured JSON</text>
+  <text x="872" y="200" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">• Ready for AI/Anki/Obsidian</text>
+</svg>

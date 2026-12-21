@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BobWordbook — AI English Learning &amp; Local JSONL Wordbook for Bob</title>
+  <meta name="description" content="Bob translation plugin for macOS powered by AIHubMix or Local Codex CLI (ChatGPT login). Native dictionary UI for words, streaming text for phrases, and validated Schema v3 JSONL persistence." />
+  <meta property="og:title" content="BobWordbook — AI English Learning & Local JSONL Wordbook" />
+  <meta property="og:url" content="https://lushan.tech/BobWordbook/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <style>
+    :root {
+      --bg: #060d12;
+      --bg-elev: rgba(15, 23, 42, 0.72);
+      --bg-card: rgba(14, 24, 38, 0.72);
+      --bg-card-hover: rgba(20, 34, 52, 0.86);
+      --glass-nav: rgba(8, 16, 24, 0.76);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.19);
+      --specular: rgba(255, 255, 255, 0.24);
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-bright: #34d399;
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.56);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.40);
+    }
+    [data-theme="light"] {
+      --bg: #f3faf7;
+      --bg-elev: rgba(255, 255, 255, 0.84);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-hover: #ffffff;
+      --glass-nav: rgba(248, 252, 250, 0.82);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --specular: rgba(255, 255, 255, 0.92);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.11);
+      --accent-bright: #047857;
+      --sky: #0284c7;
+      --shadow-lg: 0 24px 66px rgba(15, 23, 42, 0.13);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.56;
+      background-image:
+        radial-gradient(58% 40% at 20% 0%, rgba(16, 185, 129, 0.18), transparent 65%),
+        radial-gradient(48% 36% at 84% 8%, rgba(56, 189, 248, 0.14), transparent 65%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .nav-wrap { position: sticky; top: 14px; z-index: 60; padding: 0 20px; pointer-events: none; }
+    .nav {
+      pointer-events: auto; max-width: 1100px; margin: 0 auto; height: 58px; padding: 0 14px 0 18px;
+      display: flex; align-items: center; justify-content: space-between; border-radius: 999px;
+      background: var(--glass-nav); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border); box-shadow: var(--shadow-md), inset 0 1px 0 var(--specular);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links { display: flex; gap: 24px; font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: transform 90ms ease, background 150ms ease;
+    }
+    [data-theme="light"] .pill-btn { background: rgba(15,23,42,0.04); }
+    .pill-btn:hover { background: var(--accent-soft); border-color: rgba(52,211,153,0.45); }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.primary {
+      background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border-color: rgba(255,255,255,0.22);
+      box-shadow: 0 8px 20px rgba(16,185,129,0.34), inset 0 1px 0 rgba(255,255,255,0.32);
+    }
+
+    /* Hero */
+    .hero { padding: 60px 0 36px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid rgba(52,211,153,0.32); color: var(--accent-bright);
+      font-size: 12.5px; font-weight: 600; margin-bottom: 20px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 0 4px rgba(52,211,153,0.22); }
+    .hero h1 { font-size: clamp(2.25rem, 4.9vw, 3.9rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; max-width: 880px; margin: 0 auto 16px; }
+    .grad { background: linear-gradient(120deg, #34d399 0%, #38bdf8 55%, #818cf8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-sub { font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--text-secondary); max-width: 720px; margin: 0 auto 28px; }
+    .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 38px; }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 14px;
+      font-size: 14.5px; font-weight: 600; border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      transition: transform 90ms ease, border-color 160ms ease;
+    }
+    .cta-btn:active { transform: scale(0.97); }
+    .cta-btn.primary {
+      background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border-color: rgba(255,255,255,0.24);
+      box-shadow: 0 14px 36px rgba(16,185,129,0.34), inset 0 1px 0 rgba(255,255,255,0.34);
+    }
+
+    /* Interactive Playground */
+    .play-shell {
+      border-radius: 26px; padding: 14px; text-align: left;
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+    }
+    .play-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
+    .bob-window, .jsonl-window {
+      border-radius: 18px; overflow: hidden; background: #0c1422; border: 1px solid rgba(255,255,255,0.12);
+      display: flex; flex-direction: column; min-height: 460px; color: #f8fafc;
+    }
+    .win-bar {
+      height: 38px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ff5f57; }
+    .dots i:nth-child(2) { background: #febc2e; }
+    .dots i:nth-child(3) { background: #28c840; }
+
+    .bob-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .sample-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+    .chip:hover { background: rgba(16,185,129,0.22); border-color: rgba(52,211,153,0.48); }
+    .chip:active { transform: scale(0.96); }
+    .chip.active { background: #059669; border-color: #34d399; color: #fff; }
+
+    .bob-input-box {
+      padding: 12px 14px; border-radius: 13px; background: rgba(30,41,59,0.72); border: 1px solid rgba(255,255,255,0.10);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bob-input-text { font-size: 17px; font-weight: 700; color: #fff; word-break: break-word; }
+    .lang-tag {
+      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-family: ui-monospace, monospace;
+      background: rgba(56,189,248,0.18); color: #7dd3fc; white-space: nowrap;
+    }
+
+    .bob-result {
+      flex: 1; padding: 16px; border-radius: 14px; background: rgba(9,14,24,0.85);
+      border: 1px solid rgba(255,255,255,0.09); display: flex; flex-direction: column; gap: 10px;
+    }
+    .phonetics { font-family: ui-monospace, monospace; font-size: 12.5px; color: #6ee7b7; font-weight: 600; }
+    .pos-row { display: flex; align-items: baseline; gap: 9px; }
+    .pos-tag { padding: 2px 7px; border-radius: 6px; background: rgba(16,185,129,0.22); color: #6ee7b7; font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; }
+    .def-text { font-size: 14.5px; font-weight: 600; color: #f8fafc; }
+    .ex-box { padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12.5px; color: #cbd5e1; line-height: 1.6; }
+    .ex-zh { color: #94a3b8; font-size: 12px; margin-top: 3px; }
+    .prose-out { font-size: 13.5px; line-height: 1.72; color: #e2e8f0; white-space: pre-wrap; }
+
+    .save-banner {
+      padding: 9px 12px; border-radius: 11px; font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .save-banner.saved { background: rgba(16,185,129,0.14); border: 1px solid rgba(52,211,153,0.38); color: #a7f3d0; }
+    .save-banner.skipped { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.36); color: #fde68a; }
+
+    /* JSONL Pane */
+    .jsonl-list {
+      flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.55;
+    }
+    .jsonl-entry {
+      padding: 10px 12px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      word-break: break-all; color: #cbd5e1;
+      animation: popIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .jsonl-entry .k { color: #7dd3fc; }
+    .jsonl-entry .s { color: #6ee7b7; }
+    .jsonl-entry .n { color: #fbbf24; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ctrl-bar {
+      margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ctrl-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .ctrl-btn {
+      height: 30px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    [data-theme="light"] .ctrl-btn { background: rgba(15,23,42,0.04); }
+    .ctrl-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Sections & Bento */
+    section { padding: 72px 0; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .sec-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright); margin-bottom: 8px; display: inline-block; }
+    .sec-head h2 { font-size: clamp(1.7rem, 3.1vw, 2.45rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .sec-head p { font-size: 15px; color: var(--text-secondary); }
+
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      padding: 24px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: var(--shadow-md), inset 0 1px 0 var(--specular);
+      display: flex; flex-direction: column; gap: 10px; transition: transform 200ms ease, border-color 180ms ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--bg-card-hover); }
+    .c-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); border: 1px solid rgba(52,211,153,0.30); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .card h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .card p { font-size: 13.8px; color: var(--text-secondary); line-height: 1.62; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent-bright); }
+
+    /* Install */
+    .install-grid { display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 22px; padding: 28px; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); }
+    .terminal { border-radius: 16px; background: #090e18; border: 1px solid rgba(255,255,255,0.12); overflow: hidden; }
+    .term-head { height: 36px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .term-body { padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.2px; line-height: 1.75; color: #e2e8f0; overflow-x: auto; white-space: pre; }
+    .term-body .p { color: #34d399; }
+    .term-body .c { color: #64748b; }
+    .copy-btn { height: 24px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .side-cards { display: flex; flex-direction: column; gap: 12px; }
+    .side-item { padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    [data-theme="light"] .side-item { background: rgba(15,23,42,0.03); }
+    .side-item strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
+    .side-item span { font-size: 12.5px; color: var(--text-secondary); }
+
+    footer { padding: 34px 0 50px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 13px; }
+    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .play-grid, .bento, .install-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <a href="#" class="brand"><img src="./assets/icon.svg" alt="BobWordbook" /><span>BobWordbook</span></a>
+      <div class="nav-links">
+        <a href="#playground" data-i18n="nav.demo">在线体验</a>
+        <a href="#features" data-i18n="nav.features">核心特性</a>
+        <a href="#arch" data-i18n="nav.arch">安全架构</a>
+        <a href="#install" data-i18n="nav.install">安装指南</a>
+      </div>
+      <div class="nav-actions">
+        <button id="langToggle" class="pill-btn" type="button">EN</button>
+        <button id="themeToggle" class="pill-btn" type="button">☀️</button>
+        <a class="pill-btn primary" href="https://github.com/LuShan123888/BobWordbook" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero" id="playground">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Bob 1.8+ · AIHubMix / 本地 Codex · Schema v3 JSONL 单词本</span></div>
+      <h1><span data-i18n="hero.h1a">划词翻译与英语单词本，</span><br /><span class="grad" data-i18n="hero.h1b">一步到位且完全本地可控</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">支持 AIHubMix 或已登录 ChatGPT 账号的本地 Codex CLI（无需额外 API Key）。英文单词以 Bob 原生词典呈现，短语与长句流式输出，完整校验后自动追加到本地 JSONL。</p>
+      <div class="ctas">
+        <a class="cta-btn primary" href="https://github.com/LuShan123888/BobWordbook/releases" target="_blank" rel="noopener"><span data-i18n="hero.ctaRel">下载最新 Release</span> →</a>
+        <a class="cta-btn" href="#install" data-i18n="hero.ctaSrc">源码构建与配置</a>
+      </div>
+
+      <!-- Interactive Bob + JSONL Simulator -->
+      <div class="play-shell">
+        <div class="play-grid">
+          <div class="bob-window">
+            <div class="win-bar">
+              <div style="display:flex;align-items:center;gap:10px;"><div class="dots"><i></i><i></i><i></i></div><strong>Bob · English Learning &amp; Wordbook</strong></div>
+              <span id="bobProviderBadge" style="font-family:ui-monospace,monospace;color:#6ee7b7;font-size:11px;">local_codex · gpt-5.6-luna</span>
+            </div>
+            <div class="bob-body">
+              <div class="sample-chips" id="sampleChips"></div>
+              <div class="bob-input-box">
+                <div class="bob-input-text" id="bobInputText">serendipity</div>
+                <span class="lang-tag" id="bobLangTag">EN → ZH · Word</span>
+              </div>
+              <div class="bob-result" id="bobResult"></div>
+              <div class="save-banner saved" id="saveBanner"></div>
+            </div>
+          </div>
+
+          <div class="jsonl-window">
+            <div class="win-bar">
+              <strong style="font-family:ui-monospace,monospace;font-size:11.5px;color:#6ee7b7;">~/Downloads/bob-wordbook.jsonl</strong>
+              <div style="display:flex;gap:6px;">
+                <span id="entryCount" style="color:#94a3b8;font-family:ui-monospace,monospace;font-size:11px;">1 entry</span>
+                <button class="copy-btn" id="clearJsonlBtn" type="button" data-i18n="sim.clear">清空</button>
+              </div>
+            </div>
+            <div class="jsonl-list" id="jsonlList"></div>
+          </div>
+        </div>
+
+        <div class="ctrl-bar">
+          <div class="ctrl-grp">
+            <span data-i18n="sim.provider">翻译引擎:</span>
+            <button class="ctrl-btn active" id="provCodex" type="button">Local Codex (ChatGPT)</button>
+            <button class="ctrl-btn" id="provAihub" type="button">AIHubMix HTTPS</button>
+          </div>
+          <div class="ctrl-grp">
+            <span data-i18n="sim.effort">思考深度:</span>
+            <button class="ctrl-btn active" data-effort="none" type="button">none</button>
+            <button class="ctrl-btn" data-effort="low" type="button">low</button>
+            <button class="ctrl-btn" data-effort="medium" type="button">medium</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Features</span>
+        <h2 data-i18n="feat.title">为高频英语查词与长期复盘而设计</h2>
+        <p data-i18n="feat.sub">兼顾 Bob 原生阅读体验、本地数据主权与严格的安全隔离边界。</p>
+      </div>
+      <div class="bento">
+        <article class="card"><div class="c-icon">⚡</div><h3 data-i18n="f1t">双引擎自由切换</h3><p data-i18n="f1d">支持 AIHubMix 直连与本地 Codex CLI。本地 Codex 直接复用 ChatGPT 登录态，零 API Key，并支持独立思考深度与 Standard / Fast 速度档位。</p></article>
+        <article class="card"><div class="c-icon">📖</div><h3 data-i18n="f2t">Bob 原生词典 + 流式长句</h3><p data-i18n="f2d">单个英文单词以 Bob 原生词典结构清晰呈现音标、词性与核心例句；短语和长句从首段真实文本开始流式输出，适合连续阅读。</p></article>
+        <article class="card"><div class="c-icon">📦</div><h3 data-i18n="f3t">Schema v3 严格校验落盘</h3><p data-i18n="f3d">仅在英文输入且收到完整校验结果后才写入 <code>bob-wordbook.jsonl</code>，自动过滤中文输入与中断残片，方便后续接入 Anki / Obsidian / AI 复习。</p></article>
+        <article class="card"><div class="c-icon">🔒</div><h3 data-i18n="f4t">零密钥泄漏与只读沙箱</h3><p data-i18n="f4d">Go 本地 helper 仅监听 <code>127.0.0.1:19820</code>，不接触 AIHubMix Key 也不复制 Codex 认证文件；每次本地 Codex 请求均在独立只读临时沙箱中运行。</p></article>
+        <article class="card"><div class="c-icon">🚀</div><h3 data-i18n="f5t">常驻预热 App Server</h3><p data-i18n="f5d">helper 启动时自动预热并复用 Codex App Server，彻底消除每次查词的冷启动等待，同时保持每次翻译独立临时线程零串味。</p></article>
+        <article class="card"><div class="c-icon">🧩</div><h3 data-i18n="f6t">LaunchAgent + Universal Binary</h3><p data-i18n="f6d">官方 Release 提供 arm64/amd64 通用二进制、SHA256SUMS 校验、一键安装/卸载脚本与 Bob 自动更新 appcast。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="arch">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Architecture</span>
+        <h2 data-i18n="arch.title">清晰隔离的本地数据链路</h2>
+        <p data-i18n="arch.sub">单个 Bob 服务同时完成翻译与持久化，不触碰 Bob 内部数据库，保存失败也会明确告警且保留译文。</p>
+      </div>
+      <img src="./assets/architecture.svg" alt="BobWordbook Architecture" style="width:100%;border-radius:22px;box-shadow:var(--shadow-lg);" />
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Installation</span>
+        <h2 data-i18n="inst.title">从 Release 或源码快速安装</h2>
+        <p data-i18n="inst.sub">需要 macOS 13+ 与 Bob 1.8.0+；使用本地 Codex 模式时先执行 <code>codex login</code>。</p>
+      </div>
+      <div class="install-grid">
+        <div class="terminal">
+          <div class="term-head">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <button class="copy-btn" id="copyBtn" type="button" data-i18n="inst.copy">复制命令</button>
+          </div>
+          <div class="term-body"><span class="c"># 从源码构建并安装 helper + Bob 插件</span>
+<span class="p">$</span> git clone https://github.com/LuShan123888/BobWordbook.git
+<span class="p">$</span> cd BobWordbook
+<span class="p">$</span> make check &amp;&amp; make build &amp;&amp; make plugin
+<span class="p">$</span> bash scripts/install.sh bin/bob-wordbook-helper
+<span class="c"># 然后双击 dist/bob-wordbook-v*.bobplugin 完成安装</span></div>
+        </div>
+        <div class="side-cards">
+          <div class="side-item"><strong data-i18n="i1t">健康检查</strong><span><code>curl --fail http://127.0.0.1:19820/healthz</code></span></div>
+          <div class="side-item"><strong data-i18n="i2t">默认单词本路径</strong><span><code>~/Downloads/bob-wordbook.jsonl</code>（可在 Bob 插件设置中自定义任意 <code>.jsonl</code> 路径）</span></div>
+          <div class="side-item"><strong data-i18n="i3t">一键无损卸载</strong><span><code>bash ~/.local/share/bob-wordbook/uninstall.sh</code>（保留你的 JSONL 单词本数据）</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-in">
+      <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/icon.svg" alt="" width="22" height="22" style="border-radius:6px;" /><span><strong>BobWordbook</strong> · MIT License</span></div>
+      <div style="display:flex;gap:18px;">
+        <a href="https://github.com/LuShan123888/BobWordbook" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/LuShan123888/BobWordbook/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/LuShan123888/BobWordbook/blob/main/DESIGN.md" target="_blank" rel="noopener">Design Doc</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const I18N = {
+      zh: {
+        'nav.demo':'在线体验','nav.features':'核心特性','nav.arch':'安全架构','nav.install':'安装指南',
+        'hero.eyebrow':'Bob 1.8+ · AIHubMix / 本地 Codex · Schema v3 JSONL 单词本',
+        'hero.h1a':'划词翻译与英语单词本，','hero.h1b':'一步到位且完全本地可控',
+        'hero.sub':'支持 AIHubMix 或已登录 ChatGPT 账号的本地 Codex CLI（无需额外 API Key）。英文单词以 Bob 原生词典呈现，短语与长句流式输出，完整校验后自动追加到本地 JSONL。',
+        'hero.ctaRel':'下载最新 Release','hero.ctaSrc':'源码构建与配置',
+        'sim.clear':'清空','sim.provider':'翻译引擎:','sim.effort':'思考深度:',
+        'feat.title':'为高频英语查词与长期复盘而设计','feat.sub':'兼顾 Bob 原生阅读体验、本地数据主权与严格的安全隔离边界。',
+        'f1t':'双引擎自由切换','f1d':'支持 AIHubMix 直连与本地 Codex CLI。本地 Codex 直接复用 ChatGPT 登录态，零 API Key，并支持独立思考深度与 Standard / Fast 速度档位。',
+        'f2t':'Bob 原生词典 + 流式长句','f2d':'单个英文单词以 Bob 原生词典结构清晰呈现音标、词性与核心例句；短语和长句从首段真实文本开始流式输出，适合连续阅读。',
+        'f3t':'Schema v3 严格校验落盘','f3d':'仅在英文输入且收到完整校验结果后才写入 bob-wordbook.jsonl，自动过滤中文输入与中断残片，方便后续接入 Anki / Obsidian / AI 复习。',
+        'f4t':'零密钥泄漏与只读沙箱','f4d':'Go 本地 helper 仅监听 127.0.0.1:19820，不接触 AIHubMix Key 也不复制 Codex 认证文件；每次本地 Codex 请求均在独立只读临时沙箱中运行。',
+        'f5t':'常驻预热 App Server','f5d':'helper 启动时自动预热并复用 Codex App Server，彻底消除每次查词的冷启动等待，同时保持每次翻译独立临时线程零串味。',
+        'f6t':'LaunchAgent + Universal Binary','f6d':'官方 Release 提供 arm64/amd64 通用二进制、SHA256SUMS 校验、一键安装/卸载脚本与 Bob 自动更新 appcast。',
+        'arch.title':'清晰隔离的本地数据链路','arch.sub':'单个 Bob 服务同时完成翻译与持久化，不触碰 Bob 内部数据库，保存失败也会明确告警且保留译文。',
+        'inst.title':'从 Release 或源码快速安装','inst.sub':'需要 macOS 13+ 与 Bob 1.8.0+；使用本地 Codex 模式时先执行 codex login。',
+        'inst.copy':'复制命令','inst.copied':'已复制 ✓','i1t':'健康检查','i2t':'默认单词本路径','i3t':'一键无损卸载'
+      },
+      en: {
+        'nav.demo':'Playground','nav.features':'Features','nav.arch':'Architecture','nav.install':'Install',
+        'hero.eyebrow':'Bob 1.8+ · AIHubMix / Local Codex · Schema v3 JSONL Wordbook',
+        'hero.h1a':'Instant English lookup &','hero.h1b':'local JSONL wordbook in one step.',
+        'hero.sub':'Powered by AIHubMix or your local Codex CLI (ChatGPT login, zero API key). Single English words render in Bob’s native dictionary UI, phrases stream live, and validated entries append cleanly to local JSONL.',
+        'hero.ctaRel':'Download Release','hero.ctaSrc':'Build from Source',
+        'sim.clear':'Clear','sim.provider':'Provider:','sim.effort':'Reasoning:',
+        'feat.title':'Built for daily English reading & spaced review','feat.sub':'Native Bob ergonomics combined with strict local-first privacy and sandboxing.',
+        'f1t':'Dual Provider Engine','f1d':'Switch freely between AIHubMix HTTPS and Local Codex CLI (reuses ChatGPT login with zero API key), each with independent reasoning depth and speed controls.',
+        'f2t':'Native Dictionary + Live Streaming','f2d':'English words use Bob’s native structured dictionary layout (phonetics, POS, key example); phrases and sentences stream continuously from the first token.',
+        'f3t':'Schema v3 Validated Persistence','f3d':'Only complete, schema-validated English results are appended to bob-wordbook.jsonl. Non-English inputs and truncated responses are never written.',
+        'f4t':'Zero Credential Leakage','f4d':'The Go helper binds strictly to 127.0.0.1:19820, never sees AIHubMix keys or Codex auth files, and executes Codex inside ephemeral read-only tool-free sandboxes.',
+        'f5t':'Pre-warmed Codex App Server','f5d':'Keeps a warm resident Codex App Server for near-instant lookups while isolating every query in its own temporary directory and thread.',
+        'f6t':'Universal Binary & Appcast','f6d':'Ships arm64/amd64 Universal Binaries, SHA256SUMS, LaunchAgent installer/uninstaller, and Bob auto-update appcast.',
+        'arch.title':'Clean, isolated local data pipeline','arch.sub':'One Bob service handles both translation and persistence without touching Bob’s internal database.',
+        'inst.title':'Install from Release or source','inst.sub':'Requires macOS 13+ and Bob 1.8.0+. Run codex login first when using Local Codex mode.',
+        'inst.copy':'Copy','inst.copied':'Copied ✓','i1t':'Health Check','i2t':'Default Wordbook Path','i3t':'Clean Uninstall'
+      }
+    };
+
+    const SAMPLES = [
+      { id: 'serendipity', label: 'serendipity', kind: 'word', lang: 'EN → ZH · Word', save: true,
+        phonetics: 'US /ˌser.ənˈdɪp.ə.ti/   UK /ˌser.ənˈdɪp.ə.ti/', pos: 'n.',
+        def: '意外发现珍奇事物的运气；机缘巧合',
+        ex: 'Finding that out-of-print book was pure serendipity.', exZh: '找到那本绝版书纯属机缘巧合。',
+        collocations: ['pure serendipity', 'happy serendipity'] },
+      { id: 'idempotent', label: 'idempotent', kind: 'word', lang: 'EN → ZH · Word', save: true,
+        phonetics: 'US /ˌaɪ.dɛmˈpoʊ.tənt/   UK /ˌɪd.ɛmˈpəʊ.tənt/', pos: 'adj.',
+        def: '幂等的（多次执行与单次执行产生相同结果）',
+        ex: 'Make retryable HTTP PUT handlers strictly idempotent.', exZh: '让可重试的 HTTP PUT 处理器严格保持幂等。',
+        collocations: ['idempotent operation', 'idempotent key'] },
+      { id: 'phrase', label: 'hit the ground running', kind: 'phrase', lang: 'EN → ZH · Phrase', save: true,
+        prose: '意译：立刻进入状态、马不停蹄地上手推进。\n\n常见语境：多用于形容新人入职或项目启动时无需漫长磨合，迅速产出。\n\n例句：With clear architecture docs, the new engineer hit the ground running on day one.' },
+      { id: 'sentence', label: 'Cache race sentence', text: 'The cache invalidation race only surfaces under burst traffic.', kind: 'sentence', lang: 'EN → ZH · Sentence', save: true,
+        prose: '译文：这个缓存失效竞态问题只会在突发流量下暴露出来。\n\n词汇与表达点：\n• surface (v.)：浮现、暴露（比 appear 更地道，常用于 bug/issue）\n• burst traffic：突发流量' },
+      { id: 'zh', label: '中文输入 (不入库)', text: '今天把架构文档整理好了', kind: 'non_en', lang: 'ZH → EN · Skipped', save: false,
+        prose: 'I wrapped up and organized the architecture docs today.\n\n更书面表达：I finalized and structured the architecture documentation today.' }
+    ];
+
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let provider = 'local_codex';
+    let effort = 'none';
+    let entries = [];
+    let currentSample = SAMPLES[0];
+
+    const chipsEl = document.getElementById('sampleChips');
+    const inputTextEl = document.getElementById('bobInputText');
+    const langTagEl = document.getElementById('bobLangTag');
+    const resultEl = document.getElementById('bobResult');
+    const bannerEl = document.getElementById('saveBanner');
+    const jsonlListEl = document.getElementById('jsonlList');
+    const countEl = document.getElementById('entryCount');
+    const badgeEl = document.getElementById('bobProviderBadge');
+
+    function applyLang() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('langToggle').textContent = lang === 'zh' ? 'EN' : '中文';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+      renderSample(currentSample, false);
+    }
+
+    function updateProviderBadge() {
+      const model = provider === 'local_codex' ? 'gpt-5.6-luna' : 'gpt-4o-mini';
+      badgeEl.textContent = `${provider} · ${model} · effort=${effort}`;
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = SAMPLES.map((s) =>
+        `<button class="chip ${s.id === currentSample.id ? 'active' : ''}" data-id="${s.id}" type="button">${s.label}</button>`
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = SAMPLES.find((x) => x.id === btn.dataset.id);
+          if (found) renderSample(found, true);
+        });
+      });
+    }
+
+    function renderSample(sample, appendEntry) {
+      currentSample = sample;
+      renderChips();
+      const q = sample.text || sample.label;
+      inputTextEl.textContent = q;
+      langTagEl.textContent = sample.lang;
+
+      if (sample.kind === 'word') {
+        resultEl.innerHTML = `
+          <div class="phonetics">${sample.phonetics}</div>
+          <div class="pos-row"><span class="pos-tag">${sample.pos}</span><span class="def-text">${sample.def}</span></div>
+          <div class="ex-box"><div>${sample.ex}</div><div class="ex-zh">${sample.exZh}</div></div>
+        `;
+      } else {
+        resultEl.innerHTML = `<div class="prose-out">${sample.prose}</div>`;
+      }
+
+      if (sample.save) {
+        bannerEl.className = 'save-banner saved';
+        bannerEl.textContent = lang === 'zh'
+          ? '✓ 已校验并追加至 ~/Downloads/bob-wordbook.jsonl (Schema v3)'
+          : '✓ Validated & appended to ~/Downloads/bob-wordbook.jsonl (Schema v3)';
+        if (appendEntry) {
+          const rec = {
+            schema_version: 3,
+            text: q,
+            kind: sample.kind,
+            provider,
+            model: provider === 'local_codex' ? 'gpt-5.6-luna' : 'gpt-4o-mini',
+            content: sample.kind === 'word'
+              ? { word: q, parts: [{ part: sample.pos, means: [sample.def] }], collocations: sample.collocations }
+              : { text: sample.prose.split('\n')[0] },
+            created_at: new Date().toISOString()
+          };
+          entries.unshift(rec);
+          if (entries.length > 8) entries.pop();
+          renderJsonl();
+        }
+      } else {
+        bannerEl.className = 'save-banner skipped';
+        bannerEl.textContent = lang === 'zh'
+          ? 'ℹ 非英文输入：已展示译文，不写入英语单词本'
+          : 'ℹ Non-English input: translation displayed, not persisted to wordbook';
+      }
+    }
+
+    function highlightJson(obj) {
+      return JSON.stringify(obj)
+        .replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:')
+        .replace(/:("[^"]*")/g, ':<span class="s">$1</span>')
+        .replace(/:(\d+)/g, ':<span class="n">$1</span>');
+    }
+
+    function renderJsonl() {
+      countEl.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+      jsonlListEl.innerHTML = entries.map((e) => `<div class="jsonl-entry">${highlightJson(e)}</div>`).join('');
+    }
+
+    document.getElementById('provCodex').addEventListener('click', (e) => {
+      provider = 'local_codex';
+      e.target.classList.add('active');
+      document.getElementById('provAihub').classList.remove('active');
+      updateProviderBadge();
+    });
+    document.getElementById('provAihub').addEventListener('click', (e) => {
+      provider = 'aihubmix';
+      e.target.classList.add('active');
+      document.getElementById('provCodex').classList.remove('active');
+      updateProviderBadge();
+    });
+    document.querySelectorAll('[data-effort]').forEach((b) => {
+      b.addEventListener('click', () => {
+        effort = b.dataset.effort;
+        document.querySelectorAll('[data-effort]').forEach((x) => x.classList.toggle('active', x === b));
+        updateProviderBadge();
+      });
+    });
+    document.getElementById('clearJsonlBtn').addEventListener('click', () => { entries = []; renderJsonl(); });
+    document.getElementById('langToggle').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); });
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      e.target.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+    document.getElementById('copyBtn').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText('git clone https://github.com/LuShan123888/BobWordbook.git && cd BobWordbook && make check && make build && make plugin && bash scripts/install.sh bin/bob-wordbook-helper');
+        e.target.textContent = I18N[lang]['inst.copied'];
+        setTimeout(() => { e.target.textContent = I18N[lang]['inst.copy']; }, 1600);
+      } catch (_) {}
+    });
+
+    updateProviderBadge();
+    renderSample(SAMPLES[0], true);
+    applyLang();
+  })();
+  </script>
+</body>
+</html>
